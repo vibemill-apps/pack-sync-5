@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ trip.name }} - Packmate</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#ff7f50">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="{{ url_for('index') }}" class="back-link">← Back to trips</a>
+            <h1>🧳 {{ trip.name }}</h1>
+            <div class="user-info">
+                <span>{{ current_user.username }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-sm">Logout</a>
+            </div>
+        </header>
+
+        <section class="members">
+            <h2>Group</h2>
+            <ul class="member-list">
+                {% for member in members %}
+                    <li>{{ member.user.username }}</li>
+                {% endfor %}
+            </ul>
+            {% if trip.creator_id == current_user.id %}
+                <form action="{{ url_for('add_member', trip_id=trip.id) }}" method="post" class="add-member-form">
+                    <input type="text" name="username" placeholder="Add member by username" required>
+                    <button type="submit" class="btn btn-sm">Add</button>
+                </form>
+            {% endif %}
+        </section>
+
+        <section class="items">
+            <h2>Packing List</h2>
+            <div class="add-item-form">
+                <input type="text" id="item-name" placeholder="Item name..." required>
+                <select id="item-category">
+                    <option value="Backpack">🎒 Backpack</option>
+                    <option value="Clothing">👕 Clothing</option>
+                    <option value="Food">🍴 Food</option>
+                    <option value="Toiletries">🧴 Toiletries</option>
+                    <option value="Electronics">📱 Electronics</option>
+                    <option value="Entertainment">🎮 Entertainment</option>
+                    <option value="Tools">🧰 Tools</option>
+                    <option value="First Aid">🩹 First Aid</option>
+                    <option value="Other">📦 Other</option>
+                </select>
+                <button id="add-item-btn" class="btn btn-primary">Add</button>
+            </div>
+            <div id="item-list" class="item-list">
+                <!-- Items loaded by JS -->
+            </div>
+        </section>
+
+        <section class="inventory">
+            <h2>Your Inventory (Borrow from past trips)</h2>
+            <div id="inventory-list">
+                {% if inventory %}
+                    <ul>
+                    {% for item in inventory %}
+                        <li>
+                            {{ item.name }} ({{ item.category }}) - from "{{ item.trip.name }}"
+                            <button class="btn btn-sm borrow-btn" data-item-id="{{ item.id }}" data-trip-id="{{ trip.id }}">Borrow</button>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No items in your inventory. Add items to trips and they become available to borrow.</p>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+    <script>
+        // Pass trip id to JS
+        const TRIP_ID = {{ trip.id }};
+    </script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
